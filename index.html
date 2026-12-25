@@ -1,1 +1,273 @@
-Mboh SOPO
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Master Data Barang</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary-bg: #f3f4f6;
+      --secondary-hover: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .toolbar input[type="text"] {
+      flex: 1 1 280px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      outline: none;
+    }
+
+    .toolbar input[type="text"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    button {
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .btn-cari {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-cari:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-reset {
+      background: var(--secondary-bg);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-reset:hover {
+      background: var(--secondary-hover);
+    }
+
+    .meta {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    th {
+      background: #f9fafb;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Master Data Barang</h1>
+    <p class="subtitle">Ketik kata kunci lalu klik <strong>Cari</strong> (atau tekan Enter) untuk memfilter data.</p>
+
+    <form class="toolbar" id="filterForm">
+      <input
+        type="text"
+        id="filterInput"
+        placeholder="Cari kode, nama barang, kategori, atau satuan..."
+        autocomplete="off"
+      />
+      <button type="submit" class="btn-cari" id="btnCari">Cari</button>
+      <button type="button" class="btn-reset" id="btnReset">Reset</button>
+    </form>
+
+    <div class="meta" id="infoHasil">Menampilkan semua data</div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Kode</th>
+            <th>Nama Barang</th>
+            <th>Kategori</th>
+            <th>Satuan</th>
+            <th class="num">Stok</th>
+            <th class="num">Harga (Rp)</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyBarang"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const masterBarang = [
+      { kode: "BRG001", nama: "Kopi Arabika 250g", kategori: "Minuman", satuan: "Pack", stok: 45, harga: 65000 },
+      { kode: "BRG002", nama: "Gula Pasir 1kg", kategori: "Sembako", satuan: "Kg", stok: 120, harga: 17500 },
+      { kode: "BRG003", nama: "Minyak Goreng 2L", kategori: "Sembako", satuan: "Pouch", stok: 60, harga: 36000 },
+      { kode: "BRG004", nama: "Buku Tulis A5 58 Lembar", kategori: "ATK", satuan: "Pcs", stok: 230, harga: 5500 },
+      { kode: "BRG005", nama: "Pulpen Gel Hitam", kategori: "ATK", satuan: "Pcs", stok: 310, harga: 4000 },
+      { kode: "BRG006", nama: "Sabun Cuci Piring 750ml", kategori: "Kebersihan", satuan: "Botol", stok: 85, harga: 16500 },
+      { kode: "BRG007", nama: "Teh Celup Kotak", kategori: "Minuman", satuan: "Box", stok: 40, harga: 9500 },
+      { kode: "BRG008", nama: "Kabel USB Type-C 1m", kategori: "Elektronik", satuan: "Pcs", stok: 52, harga: 35000 }
+    ];
+
+    const form = document.getElementById("filterForm");
+    const input = document.getElementById("filterInput");
+    const btnReset = document.getElementById("btnReset");
+    const tbody = document.getElementById("tbodyBarang");
+    const infoHasil = document.getElementById("infoHasil");
+
+    const formatRupiah = (angka) =>
+      new Intl.NumberFormat("id-ID").format(angka);
+
+    function renderTabel(data, keyword = "") {
+      if (data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">Tidak ada barang yang cocok dengan "${escapeHtml(keyword)}".</td></tr>`;
+        infoHasil.textContent = `0 hasil ditemukan`;
+        return;
+      }
+
+      tbody.innerHTML = data
+        .map(
+          (item) => `
+          <tr>
+            <td>${escapeHtml(item.kode)}</td>
+            <td>${escapeHtml(item.nama)}</td>
+            <td>${escapeHtml(item.kategori)}</td>
+            <td>${escapeHtml(item.satuan)}</td>
+            <td class="num">${item.stok}</td>
+            <td class="num">${formatRupiah(item.harga)}</td>
+          </tr>
+        `
+        )
+        .join("");
+
+      infoHasil.textContent = keyword
+        ? `Menampilkan ${data.length} hasil untuk "${keyword}"`
+        : `Menampilkan ${data.length} data barang`;
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function cariBarang() {
+      const keyword = input.value.trim().toLowerCase();
+      if (!keyword) {
+        renderTabel(masterBarang, "");
+        return;
+      }
+
+      const hasil = masterBarang.filter((item) =>
+        [item.kode, item.nama, item.kategori, item.satuan]
+          .some((field) => field.toLowerCase().includes(keyword))
+      );
+      renderTabel(hasil, input.value.trim());
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      cariBarang();
+    });
+
+    btnReset.addEventListener("click", () => {
+      input.value = "";
+      renderTabel(masterBarang, "");
+      input.focus();
+    });
+
+    // Tampilkan semua data awal saat halaman dibuka
+    renderTabel(masterBarang);
+  </script>
+</body>
+</html>
